@@ -1,0 +1,22 @@
+name: Deploy qinqinguo once
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html and remove one-time files
+        run: |
+          test -s qinqinguo-index.html
+          test -f assets/og-share.jpg
+          mv qinqinguo-index.html index.html
+          rm .github/workflows/deploy-qinqinguo-once.yml
+          git diff --quiet -- assets/og-share.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- index.html qinqinguo-index.html .github/workflows/deploy-qinqinguo-once.yml
+          git commit -m "部署親親果最新版 index.html"
+          git push
