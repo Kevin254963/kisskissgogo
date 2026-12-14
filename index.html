@@ -786,7 +786,73 @@ html[lang="en"] .brand{font-size:.88rem}
 html[lang="en"] .brand>span:last-child{white-space:normal}
 }
 </style>
-<style id="hero-bg-fix">.hero img.bg{z-index:0!important;opacity:1!important;visibility:visible!important}.hero::after{z-index:1!important;background:linear-gradient(to bottom,transparent 0%,rgba(38,5,13,.55) 100%)!important}.hero-in{position:relative;z-index:2!important}</style><style id="hero-bg-fix2">.hero::after{display:none!important}.hero .bg{display:block!important;opacity:1!important;visibility:visible!important;filter:none!important}</style></head>
+<!-- 追蹤：Meta Pixel（Kevin 的）＋ GA4 預留位置 -->
+<script>
+/* GA4：Measurement ID 還沒提供，先留空、不載入；拿到後把 G- 開頭的 ID 填進下面引號即可啟用 */
+var GA4_MEASUREMENT_ID='';
+if(/^G-[A-Z0-9]+$/i.test(GA4_MEASUREMENT_ID)){
+window.dataLayer=window.dataLayer||[];
+window.gtag=function(){window.dataLayer.push(arguments);};
+gtag('js',new Date());
+gtag('config',GA4_MEASUREMENT_ID);
+var gaScript=document.createElement('script');
+gaScript.async=true;
+gaScript.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA4_MEASUREMENT_ID);
+document.head.appendChild(gaScript);
+}
+</script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window,document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1489732688558547');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=1489732688558547&ev=PageView&noscript=1"></noscript>
+<!-- End Meta Pixel Code -->
+<script>
+/* 點擊事件：電話＝Contact、LINE 預約／官方公告＝Lead、LINE 分享另外記 LineShare（不算名單）；
+   分頁切換補送 PageView（第一次顯示不重複送，開站時已送過） */
+(function(){
+var lastPage=null;
+window.__qpTrackPageView=function(page){
+if(lastPage===null){lastPage=page;return;}
+if(page===lastPage)return;
+lastPage=page;
+try{if(window.fbq)fbq('track','PageView',{content_name:page});}catch(e){}
+try{if(window.gtag)gtag('event','page_view',{page_title:document.title,page_path:location.pathname+location.hash});}catch(e){}
+};
+document.addEventListener('click',function(e){
+var t=e.target;
+if(!t||!t.closest)return;
+var tel=t.closest('a[href^="tel:"]');
+if(tel){
+try{if(window.fbq)fbq('track','Contact',{content_name:'電話點擊'});}catch(err){}
+try{if(window.gtag)gtag('event','phone_click',{event_category:'contact',event_label:tel.getAttribute('href')});}catch(err){}
+return;
+}
+if(t.closest('#lineShare,.line-share')){
+try{if(window.fbq)fbq('trackCustom','LineShare');}catch(err){}
+try{if(window.gtag)gtag('event','share',{method:'LINE'});}catch(err){}
+return;
+}
+var line=t.closest('.btn-line,.line-fab,a[href*="line.me"],a[href*="lin.ee"]');
+if(line){
+var label=(line.textContent||'').trim().replace(/\s+/g,' ').slice(0,60)||'LINE點擊';
+try{if(window.fbq)fbq('track','Lead',{content_name:label});}catch(err){}
+try{if(window.gtag)gtag('event','generate_lead',{method:'LINE',event_label:label});}catch(err){}
+}
+},true);
+})();
+</script>
+<style>.hero::after{display:none!important}.hero .bg{display:block!important;opacity:1!important;visibility:visible!important}</style></head>
 <body>
 
 <header class="nav">
@@ -812,7 +878,7 @@ html[lang="en"] .brand>span:last-child{white-space:normal}
 <!-- ============ 首頁 ============ -->
 <main id="page-home" class="page">
 <div class="hero" style="background-image:url('assets/site/img-4fa7085b5520d0b5.jpg');background-size:cover;background-position:50% 36%">
-<div class="bg" aria-hidden="true" style="position:absolute;inset:0;background-image:url('assets/site/img-4fa7085b5520d0b5.jpg');background-size:cover;background-position:50% 36%;z-index:0"></div>
+<img class="bg" src="assets/site/img-4fa7085b5520d0b5.jpg" alt="親親果農場 2026 年高架草莓園實景，紅草莓垂掛在植株旁，新竹竹北採草莓">
 <div class="hero-in">
 <span class="season-badge"><i aria-hidden="true"></i>第 14 季草莓季・已開園｜週三・週六・週日開放</span>
 <h1><span class="accent">無農藥草莓</span><br>14 種品種，竹北就採得到</h1>
@@ -1891,6 +1957,7 @@ if(a.dataset.pageLink===page)a.setAttribute('aria-current','page');
 else a.removeAttribute('aria-current');
 });
 applyPageMeta(page);
+if(window.__qpTrackPageView)window.__qpTrackPageView(page);
 if(push!==false)history.replaceState(null,'','#'+(anchor||page));
 if(anchor){
 var el=document.getElementById(anchor);
