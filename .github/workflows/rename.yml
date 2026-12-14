@@ -1,0 +1,20 @@
+name: Rename index
+on:
+  push:
+    paths:
+      - ".github/workflows/rename.yml"
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ -f qin-qin-guo-cao-mei-nong-chang.html ]; then
+            git mv -f qin-qin-guo-cao-mei-nong-chang.html index.html
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update index.html to new version"
+            git push
+          fi
