@@ -1,0 +1,31 @@
+name: one-time-deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/one-time-deploy.yml'
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html and remove one-time workflow
+        run: |
+          set -e
+          test -f qin-qin-guo-cao-mei-nong-chang.html
+          test -f assets/og-share.jpg
+          wc -c qin-qin-guo-cao-mei-nong-chang.html
+          grep -c 'LINE分享' qin-qin-guo-cao-mei-nong-chang.html || true
+          grep -c 'LINE預約' qin-qin-guo-cao-mei-nong-chang.html || true
+          mv qin-qin-guo-cao-mei-nong-chang.html index.html
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -f .github/workflows/one-time-deploy.yml
+          git add -A -- index.html qin-qin-guo-cao-mei-nong-chang.html
+          git status --short
+          if git diff --cached --name-only | grep -qx 'assets/og-share.jpg'; then echo 'og-share.jpg must not change'; exit 1; fi
+          git commit -m 'Deploy latest qin-qin-guo index.html (LINE share opens app)'
+          git push
