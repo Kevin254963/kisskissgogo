@@ -1,0 +1,32 @@
+name: fix-hero-div-once
+on:
+  push:
+    paths: [".github/workflows/fix-hero-div-once.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          python3 <<'PY'
+          import re
+          from pathlib import Path
+          p = Path("index.html")
+          s = p.read_text(encoding="utf-8")
+          div = '<div class="bg" aria-hidden="true" style="position:absolute;inset:0;background-image:url(\'assets/site/img-4fa7085b5520d0b5.jpg\');background-size:cover;background-position:50% 36%;z-index:0"></div>'
+          pattern = r'<img\b[^>]*\bclass\s*=\s*(["\'])[^"\']*\bbg\b[^"\']*\1[^>]*>'
+          s2, n = re.subn(pattern, div, s, count=1)
+          assert n == 1, f"hero img.bg not found: {n}"
+          p.write_text(s2, encoding="utf-8")
+          print("replaced hero img.bg with div")
+          PY
+          rm -f .github/workflows/fix-hero-div-once.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html .github/workflows/fix-hero-div-once.yml
+          git commit -m "Use div background for hero image"
+          git push
