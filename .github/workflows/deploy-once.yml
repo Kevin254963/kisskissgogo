@@ -1,0 +1,42 @@
+name: Deploy once
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/deploy && mkdir -p /tmp/deploy
+          unzip -q qinqinguo-slim4.zip -d /tmp/deploy
+          echo "Zip contents:"
+          find /tmp/deploy -maxdepth 5 -type f | sort
+          SRC=""
+          if [ -f /tmp/deploy/index.html ] && [ -d /tmp/deploy/assets/site ]; then
+            SRC=/tmp/deploy
+          else
+            while IFS= read -r d; do
+              if [ -f "$d/index.html" ] && [ -d "$d/assets/site" ]; then SRC="$d"; break; fi
+            done < <(find /tmp/deploy -type d | sort)
+          fi
+          if [ -z "$SRC" ]; then echo "::error::index.html or assets/site not found in zip"; exit 1; fi
+          echo "Source: $SRC"
+          sha256sum assets/og-share.jpg share.html share-en.html proposal.html proposal-og.png > /tmp/protected.before
+          cp "$SRC/index.html" index.html
+          rm -rf assets/site
+          mkdir -p assets
+          cp -a "$SRC/assets/site" assets/site
+          rm -f qinqinguo-slim4.zip .github/workflows/deploy-once.yml
+          sha256sum -c /tmp/protected.before
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- index.html assets/site qinqinguo-slim4.zip .github/workflows/deploy-once.yml
+          echo "Staged changes:"
+          git status --short
+          if git diff --cached --name-only | grep -Ex 'assets/og-share.jpg|share.html|share-en.html|proposal.html|proposal-og.png'; then echo "::error::Protected file would change"; exit 1; fi
+          git commit -m "Deploy video SEO version; remove temporary zip and workflow"
+          git push
