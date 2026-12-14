@@ -1,0 +1,18 @@
+name: Deploy qinqinguo once
+on: push
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index and remove workflow
+        run: |
+          mv qinqinguo-index.html index.html
+          rm .github/workflows/deploy-once.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy qinqinguo latest index"
+          git push
