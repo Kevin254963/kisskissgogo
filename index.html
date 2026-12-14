@@ -560,11 +560,42 @@ section{padding:40px 0}
 .photo-wall img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;box-shadow:var(--shadow)}
 .photo-wall figcaption{margin-top:8px;color:var(--muted);font-size:.9rem;font-weight:700;line-height:1.5}
 @media(max-width:900px){.photo-wall{grid-template-columns:1fr 1fr}}
-/* 手機導覽：分頁格狀全部看見，不橫向捲動藏起來 */
+/* 手機導覽：分頁一排橫向可滑動，不攤開也不收起 */
 @media(max-width:900px){
-.nav-links{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;overflow:visible;padding:4px 0 6px}
-.nav-links a{flex:none;text-align:center;padding:9px 2px;font-size:.9rem;background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;white-space:nowrap}
+.nav-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand cart" "links links";gap:2px 8px;padding:8px 0 0}
+.brand{min-width:0}
+.nav-links{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;padding:4px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{flex:0 0 auto;text-align:center;padding:8px 15px;font-size:.92rem;background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;white-space:nowrap}
 .nav-links a[aria-current="page"]{background:var(--red);border-color:var(--red);color:#fff}
+}
+@media(max-width:400px){
+.brand{font-size:.95rem;gap:6px}
+.cart-btn{padding:7px 11px;font-size:.88rem}
+}
+
+/* 手機首屏：上方精簡、主圖放大、文字不擠、留白舒服 */
+@media(max-width:900px){
+.nav-in{padding:6px 0 0}
+.cart-btn{min-height:34px}
+.hero{min-height:calc(100svh - 94px)}
+.hero img.bg{object-position:50% 36%}
+.hero::after{background:linear-gradient(180deg,rgba(20,8,10,0) 30%,rgba(38,5,13,.5) 66%,rgba(38,5,13,.9) 100%)}
+.hero-in{padding:24px 0 38px}
+.season-badge{font-size:.82rem;padding:6px 12px}
+.hero h1{font-size:2.55rem;line-height:1.3;margin:20px 0 16px}
+.hero .tag{font-size:1rem;line-height:1.95}
+/* 品種清單與特色標籤下方區塊都有，手機首屏先收起，讓主圖呼吸 */
+.hero-varieties,.hero-points{display:none}
+.hero-cta{margin-top:28px;gap:10px}
+.hero-cta .btn{flex:1 1 calc(50% - 5px);padding:13px 10px;min-height:52px;font-size:.98rem}
+.hero-cta .btn-red{flex-basis:100%}
+section{padding:54px 0}
+.sec-head{margin-bottom:26px}
+}
+@media(max-width:560px){
+.hero h1{font-size:2.05rem}
+.hero-in{padding:20px 0 34px}
 }
 </style>
 </head>
@@ -573,7 +604,7 @@ section{padding:40px 0}
 <header class="nav">
 <div class="wrap nav-in">
 <a class="brand" href="#home" data-page-link="home" aria-label="親親果農場首頁"><span class="dot" aria-hidden="true">莓</span><span>親親果草莓農場</span></a>
-<nav class="nav-links" aria-label="主要導覽">
+<nav class="nav-links" id="mainNav" aria-label="主要導覽">
 <a href="#home" data-page-link="home">首頁</a>
 <a href="#varieties" data-page-link="varieties">園內草莓品種</a>
 <a href="#videos" data-page-link="videos">園區影音</a>
@@ -1521,6 +1552,9 @@ document.querySelectorAll('.nav-links a').forEach(function(a){
 if(a.dataset.pageLink===page)a.setAttribute('aria-current','page');
 else a.removeAttribute('aria-current');
 });
+/* 手機一排分頁：目前分頁自動滑到看得見的位置 */
+var curTab=document.querySelector('.nav-links a[aria-current="page"]');
+if(curTab&&curTab.scrollIntoView)curTab.scrollIntoView({block:'nearest',inline:'center'});
 document.title=PAGES[page].title;
 document.getElementById('metaDesc').setAttribute('content',PAGES[page].desc);
 if(push!==false)history.replaceState(null,'','#'+(anchor||page));
