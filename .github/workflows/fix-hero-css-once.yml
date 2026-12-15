@@ -1,0 +1,31 @@
+name: fix-hero-css-once
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/fix-hero-css-once.yml"
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert hero CSS override and clean up
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -q 'hero::after{display:none!important}' index.html; then
+            echo "already present"
+          else
+            sed -i 's|</head>|<style>.hero::after{display:none!important}.hero img,.hero .bg{display:block!important;opacity:1!important;visibility:visible!important}</style></head>|' index.html
+          fi
+          grep -o '.hero::after{display:none!important}' index.html
+          rm -f .github/workflows/fix-hero-css-once.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- index.html .github/workflows/fix-hero-css-once.yml
+          git status --short
+          git diff --cached --stat
+          git commit -m "Fix hero image CSS overlay"
+          git push
